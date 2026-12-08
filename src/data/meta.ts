@@ -1,17 +1,20 @@
 import type { Achievement, CharId } from './types';
+import grandpa from '../art/images/grandpa.webp';
+import grandma from '../art/images/grandma.webp';
+import child from '../art/images/portrait-child.webp';
 
 export const ACHIEVEMENTS: Achievement[] = [
   { id: 'tseergui', name: 'Цээргүй зочин', how: '10 асуултыг бүгдийг нь зөв хариулна.' },
-  { id: 'bosgo', name: 'Босгоны мастер', how: 'Гадаа, босго, суудлын эхний 3 асуултыг зөв хариулна.' },
+  { id: 'bosgo', name: 'Босгоны мастер', how: 'Босгыг зөв давж, гэрт урьсан суудалд тухална.' },
   { id: 'tsai', name: 'Цайны мэргэн', how: 'Цай, давс, хутганы 3 асуултыг зөв хариулна.' },
-  { id: 'dom', name: 'Домын мэдлэгтэн', how: 'Гишгэсэн, асгасан, исгэрсэн 3 асуултыг зөв хариулна.' },
-  { id: 'learner', name: 'Алдаанаасаа суралцагч', how: 'Алдсан асуултуудаа дүгнэлтээс нь нягталж үзнэ.' },
+  { id: 'dom', name: 'Домын мэдлэгтэн', how: 'Сүү асгах болон өсгий дээр гишгэх цээрийг зөв арилгана.' },
+  { id: 'learner', name: 'Алдаанаасаа суралцагч', how: 'Дахин тоглож, өмнөх тоглолтын оноогоо ахиулна.' },
 ];
 
-export const CHARACTERS: Record<CharId, { name: string; emoji: string; color: string }> = {
-  grandpa: { name: 'Өвөө', emoji: '👴', color: '#1E2A3A' },
-  grandma: { name: 'Гэрийн эмээ', emoji: '👵', color: '#B83B2A' },
-  child: { name: 'Гэрийн хүүхэд', emoji: '🧒', color: '#D49A2A' },
+export const CHARACTERS: Record<CharId, { name: string; portrait: string; color: string }> = {
+  grandpa: { name: 'Өвөө', portrait: grandpa, color: '#1E2A3A' },
+  grandma: { name: 'Гэрийн эмээ', portrait: grandma, color: '#B83B2A' },
+  child: { name: 'Гэрийн хүүхэд', portrait: child, color: '#D49A2A' },
 };
 
 export const CORRECT_REACTIONS = [

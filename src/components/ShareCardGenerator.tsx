@@ -222,41 +222,40 @@ interface Props {
   data: Omit<CardData, 'url'>;
 }
 
-export function ShareCardGenerator({ data }: Props) {
+export function ShareCardGenerator({ data: { name, score, rank, rankMessage } }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [image, setImage] = useState<Blob | null>(null);
   const [status, setStatus] = useState<{ kind: 'ok' | 'err' | 'info'; msg: string } | null>(null);
   const [rendering, setRendering] = useState(true);
   const [fallbackText, setFallbackText] = useState<string | null>(null);
   const url = typeof window !== 'undefined' ? publicUrl(window.location) : undefined;
-  const text = shareText(data.score, data.rank, url);
+  const text = shareText(score, rank, url);
 
   useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
     let alive = true;
+    setImage(null);
     setRendering(true);
-    if (canvasRef.current) {
-      renderCard(canvasRef.current, { ...data, url })
-        .catch((e) => alive && setStatus({ kind: 'err', msg: `Зураг зурахад алдаа гарлаа: ${(e as Error).message}` }))
-        .finally(() => alive && setRendering(false));
-    }
+    renderCard(canvas, { name, score, rank, rankMessage, url })
+      .then(() => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png')))
+      .then((blob) => {
+        if (!blob) throw new Error('PNG үүсгэж чадсангүй.');
+        if (alive) setImage(blob);
+      })
+      .catch(() => alive && setStatus({ kind: 'err', msg: 'Үр дүнгийн зургийг үүсгэж чадсангүй.' }))
+      .finally(() => alive && setRendering(false));
     return () => {
       alive = false;
     };
-  }, [data.name, data.score, data.rank, data.rankMessage, url]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [name, score, rank, rankMessage, url]);
 
-  const toBlob = () =>
-    new Promise<Blob | null>((res) => {
-      const c = canvasRef.current;
-      if (!c) return res(null);
-      c.toBlob((b) => res(b), 'image/png');
-    });
-
-  const download = async () => {
+  const download = () => {
+    if (!image) return;
     setFallbackText(null);
     try {
-      const blob = await toBlob();
-      if (!blob) throw new Error('PNG үүсгэж чадсангүй.');
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(image);
       a.download = 'bolohgui-result.png';
       document.body.appendChild(a);
       a.click();
@@ -272,11 +271,10 @@ export function ShareCardGenerator({ data }: Props) {
     setFallbackText(null);
     try {
       if (typeof navigator.share === 'function') {
-        const blob = await toBlob();
-        const file = blob ? new File([blob], 'bolohgui-result.png', { type: 'image/png' }) : null;
-        const withFile = file && navigator.canShare?.({ files: [file] });
-        await navigator.share(withFile ? { text, files: [file!] } : url ? { text, url } : { text });
-        setStatus({ kind: 'ok', msg: 'Хуваалцах цонх нээгдэж, илгээлт дууслаа.' });
+        const payload = { text: shareText(score, rank), url };
+        const withImage = image && { ...payload, files: [new File([image], 'bolohgui-result.png', { type: 'image/png' })] };
+        await navigator.share(withImage && navigator.canShare?.(withImage) ? withImage : payload);
+        setStatus(null);
         return;
       }
     } catch (e) {
@@ -303,12 +301,12 @@ export function ShareCardGenerator({ data }: Props) {
           className="block h-auto w-full"
           style={{ aspectRatio: '1080 / 1350' }}
           role="img"
-          aria-label={`Үр дүнгийн карт: ${data.name}, ${data.score}/10, ${data.rank}`}
+          aria-label={`Үр дүнгийн карт: ${name}, ${score}/10, ${rank}`}
         />
       </div>
       {rendering && <p className="mt-1 text-center text-xs text-navy/60">Карт зурж байна…</p>}
       <div className="mt-3 grid gap-2.5 min-[420px]:grid-cols-2">
-        <button type="button" onClick={download} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-navy px-3 py-3 text-sm font-extrabold text-felt active:scale-[0.99]">
+        <button type="button" onClick={download} disabled={!image} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-navy px-3 py-3 text-sm font-extrabold text-felt active:scale-[0.99] disabled:opacity-50">
           <Download size={18} aria-hidden="true" /> Үр дүнгээ зургаар хадгалах
         </button>
         <button type="button" onClick={share} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-terracotta px-3 py-3 text-sm font-extrabold text-felt active:scale-[0.99]">
@@ -317,7 +315,7 @@ export function ShareCardGenerator({ data }: Props) {
       </div>
       <div aria-live="polite" className="mt-2 min-h-[1.25rem] text-sm">
         {status && <p className={status.kind === 'err' ? 'font-semibold text-bad' : status.kind === 'ok' ? 'font-semibold text-good' : 'text-navy/75'}>{status.msg}</p>}
-        {fallbackText && <textarea readOnly value={fallbackText} onFocus={(e) => e.currentTarget.select()} className="mt-2 w-full rounded-lg border border-navy/20 bg-white p-2 text-sm" rows={4} />}
+        {fallbackText && <textarea aria-label="Хуваалцах текст" readOnly value={fallbackText} onFocus={(e) => e.currentTarget.select()} className="mt-2 w-full rounded-lg border border-navy/20 bg-white p-2 text-sm" rows={4} />}
       </div>
     </div>
   );

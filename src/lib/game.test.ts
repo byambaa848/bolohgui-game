@@ -13,9 +13,9 @@ const allWrong = (): Answers =>
   Object.fromEntries(SCENARIOS.map((s) => [s.id, s.options.find((o) => !o.correct)!.id]));
 
 describe('data integrity', () => {
-  it('has 10 core and 6 bonus scenarios', () => {
+  it('has 10 core and 7 bonus scenarios', () => {
     expect(SCENARIOS).toHaveLength(10);
-    expect(BONUS).toHaveLength(6);
+    expect(BONUS).toHaveLength(7);
   });
   it('has exactly one correct, 3 options and a page for each', () => {
     for (const s of [...SCENARIOS, ...BONUS]) {
@@ -33,7 +33,7 @@ describe('data integrity', () => {
     expect(SCENARIOS.map((s) => s.page)).toEqual(['7', '17', '6-7', '8', '45', '24', '69, 83', '52', '43', '62']);
   });
   it('library covers every scenario', () => {
-    expect(CUSTOMS).toHaveLength(16);
+    expect(CUSTOMS).toHaveLength(17);
     expect(CUSTOMS.every((c) => c.avoided && c.bookSays && c.categories.length)).toBe(true);
   });
   it('answer lengths are roughly balanced (correct is not the longest by a wide margin)', () => {
@@ -83,20 +83,27 @@ describe('ranks', () => {
 
 describe('achievements', () => {
   it('perfect game unlocks all but learner', () => {
-    expect(earnedAchievements(perfect(), true).sort()).toEqual(['bosgo', 'dom', 'tsai', 'tseergui']);
+    expect(earnedAchievements(perfect(), null).sort()).toEqual(['bosgo', 'dom', 'tsai', 'tseergui']);
   });
-  it('all wrong unlocks nothing; learner needs a review of mistakes', () => {
-    expect(earnedAchievements(allWrong(), false)).toEqual([]);
-    expect(earnedAchievements(allWrong(), true)).toEqual(['learner']);
+  it('awards learner only when the score improves on a previous completed game', () => {
+    const oneCorrect = { ...allWrong(), q1: 'q1b' };
+    expect(earnedAchievements(allWrong(), 0)).toEqual([]);
+    expect(earnedAchievements(oneCorrect, null)).toEqual([]);
+    expect(earnedAchievements(oneCorrect, 1)).toEqual([]);
+    expect(earnedAchievements(oneCorrect, 2)).toEqual([]);
+    expect(earnedAchievements(oneCorrect, 0)).toEqual(['learner']);
+    expect(earnedAchievements(perfect(), 9)).toContain('learner');
   });
   it('mixed: only the matching groups unlock', () => {
-    const a = { ...allWrong(), q1: 'q1b', q2: 'q2c', q3: 'q3a' };
-    expect(earnedAchievements(a, false)).toEqual(['bosgo']);
-    const b = { ...allWrong(), q5: 'q5c', q8: 'q8c', q9: 'q9b' };
-    expect(earnedAchievements(b, false)).toEqual(['dom']);
+    const a = { ...allWrong(), q2: 'q2c', q3: 'q3a' };
+    expect(earnedAchievements(a, null)).toEqual(['bosgo']);
+    const b = { ...allWrong(), q5: 'q5c', q8: 'q8c' };
+    expect(earnedAchievements(b, null)).toEqual(['dom']);
+    const c = { ...allWrong(), q4: 'q4b', q6: 'q6b', q7: 'q7a' };
+    expect(earnedAchievements(c, null)).toEqual(['tsai']);
   });
   it('nothing unlocks for an unfinished game', () => {
-    expect(earnedAchievements({ q1: 'q1b' }, true)).toEqual([]);
+    expect(earnedAchievements({ q1: 'q1b' }, 0)).toEqual([]);
   });
 });
 
@@ -110,6 +117,8 @@ describe('sharing', () => {
   it('only uses real public URLs', () => {
     expect(publicUrl({ href: 'http://localhost:5173/', protocol: 'http:', hostname: 'localhost' })).toBeUndefined();
     expect(publicUrl({ href: 'file:///x', protocol: 'file:', hostname: '' })).toBeUndefined();
+    expect(publicUrl({ href: 'http://172.16.0.1/', protocol: 'http:', hostname: '172.16.0.1' })).toBeUndefined();
+    expect(publicUrl({ href: 'http://[::1]/', protocol: 'http:', hostname: '[::1]' })).toBeUndefined();
     expect(publicUrl({ href: 'https://example.com/g#x', protocol: 'https:', hostname: 'example.com' })).toBe('https://example.com/g');
   });
 });

@@ -1,6 +1,6 @@
-import type { KeyboardEvent } from 'react';
+import { Check, MapPin, X } from 'lucide-react';
 import { ArtIcon } from '../art/Icons';
-import { C, Cloud, Ger, Hills, Sky } from '../art/parts';
+import exterior from '../art/images/exterior.webp';
 import type { Option } from '../data/types';
 
 export type ChoiceState = 'idle' | 'correct' | 'wrong' | 'reveal';
@@ -58,50 +58,43 @@ interface ExtProps {
   onPick: (id: string) => void;
 }
 
-const ZONES: { id: string; label: string; x: number; y: number; w: number; h: number }[] = [
-  // Seen from the front, with the door facing us: the ger's western ("баруун") side is on our left.
-  { id: 'q1b', label: 'Гэрийн баруун тал', x: 10, y: 130, w: 118, h: 105 },
-  { id: 'q1c', label: 'Үүдний эгц өмнө', x: 141, y: 186, w: 118, h: 55 },
-  { id: 'q1a', label: 'Гэрийн зүүн тал', x: 272, y: 130, w: 118, h: 105 },
+const ZONES = [
+  // From the south-facing door, the ger's western (баруун) side is on the viewer's left.
+  { id: 'q1b', label: 'Гэрийн баруун тал', position: 'bottom-[18%] left-[3%]' },
+  { id: 'q1c', label: 'Үүдний эгц өмнө', position: 'bottom-[4%] left-[35.5%]' },
+  { id: 'q1a', label: 'Гэрийн зүүн тал', position: 'bottom-[18%] right-[3%]' },
 ];
+
+const zoneColors: Record<ChoiceState, string> = {
+  idle: 'border-felt/90 bg-navy/85 text-felt hover:border-ochre hover:bg-navy',
+  correct: 'border-[#BEE8C9] bg-good text-white',
+  wrong: 'border-[#FFD8D4] bg-bad text-white',
+  reveal: 'border-[#BEE8C9] bg-good text-white',
+};
 
 /** Q1: pick where to dismount, directly on the illustrated exterior. */
 export function ExteriorPicker({ answer, options, onPick }: ExtProps) {
-  const key = (e: KeyboardEvent, id: string) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      onPick(id);
-    }
-  };
   return (
-    <svg viewBox="0 0 400 250" role="group" aria-label="Гэрийн гадна: буух газраа сонгоно уу" className="block h-auto w-full rounded-2xl">
-      <Sky><Cloud x={80} y={40} /></Sky>
-      <Hills y={140} />
-      <Ger cx={200} ground={178} s={1.15} />
-      {ZONES.map((z) => {
-        const o = options.find((x) => x.id === z.id)!;
-        const st = stateOf(o, answer);
-        const fill = st === 'correct' ? 'rgba(29,111,66,.35)' : st === 'wrong' ? 'rgba(185,28,28,.35)' : st === 'reveal' ? 'rgba(29,111,66,.2)' : 'rgba(255,253,248,.55)';
-        const stroke = st === 'correct' || st === 'reveal' ? '#1D6F42' : st === 'wrong' ? '#B91C1C' : C.navy;
+    <div role="group" aria-label="Гэрийн гадна буух газраа сонгоно уу" className="relative">
+      <img src={exterior} alt="Урд талаас харсан цагаан гэр, голдоо улаан хаалгатай." width={960} height={600} className="block aspect-[8/5] w-full bg-[#DDD4C1] object-cover" />
+      {ZONES.map((zone) => {
+        const option = options.find((item) => item.id === zone.id);
+        if (!option) return null;
+        const state = stateOf(option, answer);
+        const Icon = state === 'correct' || state === 'reveal' ? Check : state === 'wrong' ? X : MapPin;
         return (
-          <g
-            key={z.id}
-            role="button"
-            tabIndex={0}
-            aria-label={z.label}
+          <button
+            key={zone.id}
+            type="button"
             aria-disabled={!!answer}
-            onClick={() => onPick(z.id)}
-            onKeyDown={(e) => key(e, z.id)}
-            style={{ cursor: answer ? 'default' : 'pointer' }}
+            onClick={() => { if (!answer) onPick(zone.id); }}
+            className={`absolute flex min-h-[44px] w-[29%] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1 text-center text-[11px] font-bold leading-tight shadow-md transition sm:flex-row sm:gap-1.5 sm:text-xs ${zone.position} ${zoneColors[state]}`}
           >
-            <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={12} fill={fill} stroke={stroke} strokeWidth={2} strokeDasharray={st === 'idle' ? '6 4' : '0'} />
-            <text x={z.x + z.w / 2} y={z.y + z.h / 2 + 4} textAnchor="middle" fontSize={12} fontWeight={800} fill={C.navy} fontFamily="Manrope, sans-serif">
-              {z.label}
-            </text>
-            <text x={z.x + z.w / 2} y={z.y + z.h / 2 + 20} textAnchor="middle" fontSize={16}>🐎</text>
-          </g>
+            <Icon size={14} className="shrink-0" aria-hidden="true" />
+            <span>{zone.label}</span>
+          </button>
         );
       })}
-    </svg>
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpen, MessageCircle, RefreshCw, RotateCcw, Search } from 'lucide-react';
+import { BookOpen, Coffee, Crown, DoorOpen, Map, MessageCircle, RefreshCw, RotateCcw, Search, Star } from 'lucide-react';
 import { SCENARIOS } from '../data/scenarios';
 import { BOOK_REF, type AchievementId } from '../data/types';
 import { isCorrect, rankFor, scoreOf, type Answers } from '../lib/game';
@@ -12,41 +12,38 @@ interface Props {
   best: number | null;
   unlocked: AchievementId[];
   fresh: AchievementId[];
-  onReviewMistakes: () => void;
   onRestart: () => void;
   onBonus: () => void;
   onReflection: () => void;
   onLibrary: () => void;
+  onChapters: () => void;
 }
 
-export function ResultScreen({ name, answers, best, unlocked, fresh, onReviewMistakes, onRestart, onBonus, onReflection, onLibrary }: Props) {
+export function ResultScreen({ name, answers, best, unlocked, fresh, onRestart, onBonus, onReflection, onLibrary, onChapters }: Props) {
   const [showMistakes, setShowMistakes] = useState(false);
   const score = scoreOf(SCENARIOS, answers);
   const wrong = SCENARIOS.length - score;
   const rank = rankFor(score);
+  const RankIcon = score >= 9 ? Crown : score >= 7 ? Star : score >= 4 ? Coffee : DoorOpen;
   const display = name.trim() || 'Зочин';
   const mistakes = SCENARIOS.filter((s) => answers[s.id] && !isCorrect(s, answers[s.id]));
-
-  const toggle = () => {
-    const next = !showMistakes;
-    setShowMistakes(next);
-    if (next) onReviewMistakes();
-  };
 
   return (
     <div className="anim-rise">
       <section className="overflow-hidden rounded-3xl bg-navy p-5 text-center text-felt shadow-lg" aria-label="Үр дүн">
-        <p className="text-sm font-semibold opacity-80">{display}</p>
+        <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl border border-ochre/50 bg-ochre/10 text-ochre">
+          <RankIcon size={25} aria-hidden="true" />
+        </div>
+        <p className="break-words text-sm font-semibold opacity-80">{display}</p>
         <p className="mt-1 font-display text-7xl font-black text-ochre">{score}<span className="text-3xl text-felt/60">/10</span></p>
         <p className="text-xs font-semibold uppercase tracking-widest opacity-70">Ёсны оноо</p>
-        <p className="mt-3 inline-block rounded-full bg-terracotta px-4 py-1.5 font-display text-xl font-extrabold">«{rank.title}»</p>
+        <h1 className="mt-3 font-display text-3xl font-black">{rank.title}</h1>
         <p className="mt-3 text-[15px] leading-snug">{rank.message}</p>
         <dl className="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
           <div className="rounded-xl bg-white/10 p-2"><dt className="text-[11px] opacity-70">Зөв</dt><dd className="text-xl font-extrabold">{score}</dd></div>
           <div className="rounded-xl bg-white/10 p-2"><dt className="text-[11px] opacity-70">Алдсан</dt><dd className="text-xl font-extrabold">{wrong}</dd></div>
           <div className="rounded-xl bg-white/10 p-2"><dt className="text-[11px] opacity-70">Өөрийн дээд</dt><dd className="text-xl font-extrabold">{best ?? score}/10</dd></div>
         </dl>
-        <p className="mt-3 text-[11px] leading-snug opacity-60">Энэ нь зөвхөн тоглоомын оноо бөгөөд айлынхан таныг хэр хүндэлдэгийг хэмжихгүй.</p>
       </section>
 
       <h2 className="mt-6 font-display text-lg font-extrabold">Амжилтууд</h2>
@@ -58,7 +55,7 @@ export function ResultScreen({ name, answers, best, unlocked, fresh, onReviewMis
       </div>
 
       <div className="mt-4 grid gap-2.5">
-        <button type="button" onClick={toggle} aria-expanded={showMistakes} className={btn}>
+        <button type="button" onClick={() => setShowMistakes((visible) => !visible)} aria-expanded={showMistakes} className={btn}>
           <Search size={18} aria-hidden="true" /> Алдсан цээрүүдээ харах
         </button>
         {showMistakes && (
@@ -86,6 +83,7 @@ export function ResultScreen({ name, answers, best, unlocked, fresh, onReviewMis
           </div>
         )}
         <button type="button" onClick={onRestart} className={btn}><RotateCcw size={18} aria-hidden="true" /> Дахин тоглох</button>
+        <button type="button" onClick={onChapters} className={btn}><Map size={18} aria-hidden="true" /> Аяллын бүлгүүд</button>
         <button type="button" onClick={onBonus} className={btn}><RefreshCw size={18} aria-hidden="true" /> Дахин нэг айлд зочлох</button>
         <button type="button" onClick={onLibrary} className={btn}><BookOpen size={18} aria-hidden="true" /> Цээрийн учир</button>
         <button type="button" onClick={onReflection} className={btn}><MessageCircle size={18} aria-hidden="true" /> Нэг бодол (заавал биш)</button>

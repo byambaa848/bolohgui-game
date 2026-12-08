@@ -4,12 +4,13 @@ const KEY = 'bolohgui.v1';
 
 export interface Saved {
   best: number | null;
+  lastScore: number | null;
   bonusBest: number | null;
   achievements: AchievementId[];
   name: string;
 }
 
-const EMPTY: Saved = { best: null, bonusBest: null, achievements: [], name: '' };
+const EMPTY: Saved = { best: null, lastScore: null, bonusBest: null, achievements: [], name: '' };
 
 export function loadSaved(): Saved {
   try {
@@ -18,6 +19,7 @@ export function loadSaved(): Saved {
     const p = JSON.parse(raw) as Partial<Saved>;
     return {
       best: typeof p.best === 'number' ? p.best : null,
+      lastScore: typeof p.lastScore === 'number' ? p.lastScore : null,
       bonusBest: typeof p.bonusBest === 'number' ? p.bonusBest : null,
       achievements: Array.isArray(p.achievements) ? p.achievements : [],
       name: typeof p.name === 'string' ? p.name.slice(0, 24) : '',

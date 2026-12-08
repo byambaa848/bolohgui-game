@@ -4,7 +4,7 @@ import type { AchievementId } from '../data/types';
 
 interface Props {
   unlocked: AchievementId[];
-  /** Achievements earned in the run that just finished (highlighted). */
+  /** Achievements unlocked for the first time in the run that just finished. */
   fresh?: AchievementId[];
 }
 
@@ -24,10 +24,10 @@ export function AchievementGallery({ unlocked, fresh = [] }: Props) {
             </span>
             <div className="min-w-0 text-sm">
               <p className="font-extrabold">
-                {a.name}
+                {on ? a.name : 'Нууц амжилт'}
                 {isNew && <span className="ml-2 rounded-full bg-terracotta px-2 py-0.5 text-[10px] font-bold text-felt">Шинэ</span>}
               </p>
-              <p className="text-navy/70">{a.how}</p>
+              {on && <p className="text-navy/70">{a.how}</p>}
               <span className="sr-only">{on ? 'Нээгдсэн' : 'Түгжээтэй'}</span>
             </div>
           </li>

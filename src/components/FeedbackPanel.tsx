@@ -30,9 +30,7 @@ export function FeedbackPanel({ scenario, correct, reaction, nextLabel = 'Цаа
       className={`anim-rise mt-4 rounded-2xl border-2 p-4 outline-none ${tone}`}
     >
       <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-2xl shadow-sm" aria-hidden="true">
-          {who.emoji}
-        </span>
+        <img src={who.portrait} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-full object-cover ring-1 ring-navy/15" />
         <div className="min-w-0">
           <p className={`flex items-center gap-1.5 text-sm font-extrabold ${correct ? 'text-good' : 'text-bad'}`}>
             {correct ? <CheckCircle2 size={16} aria-hidden="true" /> : <XCircle size={16} aria-hidden="true" />}

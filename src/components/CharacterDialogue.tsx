@@ -11,13 +11,7 @@ export function CharacterDialogue({ who, line, className = '' }: Props) {
   const c = CHARACTERS[who];
   return (
     <figure className={`flex items-start gap-3 ${className}`}>
-      <span
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 text-2xl"
-        style={{ borderColor: c.color, background: '#FFFDF8' }}
-        aria-hidden="true"
-      >
-        {c.emoji}
-      </span>
+      <img src={c.portrait} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-full object-cover ring-1 ring-navy/15" />
       <div className="min-w-0">
         <figcaption className="text-xs font-bold uppercase tracking-wide" style={{ color: c.color }}>
           {c.name}

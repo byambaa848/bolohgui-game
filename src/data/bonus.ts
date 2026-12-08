@@ -1,10 +1,5 @@
 import type { Scenario } from './types';
 
-// Bonus practice mode "Дахин нэг айлд зочлох".
-// Each entry restates only what the customs list in the brief documents
-// (title + PDF page). Wording of explanations stays at that level on purpose:
-// they must be checked against the book before any wider claims are added.
-
 export const BONUS: Scenario[] = [
   {
     id: 'b1',
@@ -20,7 +15,7 @@ export const BONUS: Scenario[] = [
     ],
     interaction: 'text',
     correctAction: 'Энгэр, ханцуйгаа янзалж зүүгээд орох.',
-    explanation: 'Энгэр задгай, ханцуй шамлан айлд орохыг цээрлэдэг байжээ.',
+    explanation: 'Гашуудлын үед энгэрээ товчлохгүй, оршуулах ёслолд ханцуй шамладаг заншилтай холбон энгэр задгай, ханцуй шамлан айлд орохыг цээрлэдэг байжээ.',
     categoryLabel: 'Хүндлэх ёс',
     categories: ['Хүндлэх ёс'],
     page: '7',
@@ -36,11 +31,11 @@ export const BONUS: Scenario[] = [
     options: [
       { id: 'b2a', text: 'Нэрээр нь шууд дуудна.', correct: false },
       { id: 'b2b', text: 'Хочоор нь дуудна.', correct: false },
-      { id: 'b2c', text: 'Нэрээр нь дуудалгүй хандана.', correct: true },
+      { id: 'b2c', text: '«Та» хэмээн хүндэтгэж хандана.', correct: true },
     ],
     interaction: 'text',
     correctAction: 'Ахмад хүнийг нэрээр нь дуудахгүй байх.',
-    explanation: 'Ахмад хүнийг нэрээр нь дуудахыг цээрлэдэг байжээ.',
+    explanation: 'Ахмад хүнийг нэрээр нь шууд дуудахыг цээрлэж, нас намбыг нь харгалзан хүндэтгэж ханддаг байжээ.',
     categoryLabel: 'Хүндлэх ёс',
     categories: ['Хүндлэх ёс'],
     page: '12',
@@ -60,7 +55,7 @@ export const BONUS: Scenario[] = [
     ],
     interaction: 'text',
     correctAction: 'Аягаа хөмрөлгүй тавих.',
-    explanation: 'Аягаа хөмөрч тавихыг цээрлэдэг байжээ.',
+    explanation: 'Аяга хөмрөхийг хишиг буянаа хөмөрсөнтэй адилтган цээрлэж, идээ ундаа хүртсэн саваа хүндлэхийг сургадгийг тольд тэмдэглэжээ.',
     categoryLabel: 'Зочлох ёс',
     categories: ['Зочлох ёс'],
     page: '13',
@@ -80,7 +75,7 @@ export const BONUS: Scenario[] = [
     ],
     interaction: 'text',
     correctAction: 'Баганын хоорондуур гарахгүй байх.',
-    explanation: 'Баганын хоорондуур гарахыг цээрлэдэг байжээ.',
+    explanation: 'Айлд баганын хоорондуур гарах, мөн тэр завсраар цай, идээ дамжуулахыг ёс алдана хэмээн цээрлэдэг байжээ.',
     categoryLabel: 'Ёс заншил',
     categories: ['Хүндлэх ёс', 'Бэлгэдэл'],
     page: '8',
@@ -100,7 +95,7 @@ export const BONUS: Scenario[] = [
     ],
     interaction: 'text',
     correctAction: 'Гал голомтод хог шатаахгүй байх.',
-    explanation: 'Гал голомтод хог шатаахыг цээрлэдэг байжээ.',
+    explanation: 'Голомтын галд бохир эд зүйл, хог шатаавал галын бурхан хилэгнэнэ хэмээн цээрлэдэг байжээ.',
     categoryLabel: 'Хүндлэх ёс',
     categories: ['Хүндлэх ёс', 'Бэлгэдэл'],
     page: '22',
@@ -120,10 +115,30 @@ export const BONUS: Scenario[] = [
     ],
     interaction: 'text',
     correctAction: 'Бичиг ном дээгүүр алхахгүй байх.',
-    explanation: 'Бичиг ном дээгүүр алхахыг цээрлэдэг байжээ.',
+    explanation: 'Тольд бичиг номыг хаа хамаагүй хадгалах, хаях, дээгүүр нь алхахыг цээрлэдэг хэмээн тэмдэглэжээ.',
     categoryLabel: 'Хүндлэх ёс',
     categories: ['Хүндлэх ёс'],
     page: '16',
+    reactor: 'grandpa',
+  },
+  {
+    id: 'b7',
+    title: 'Алга ташихын учир',
+    scene: 'bonus',
+    stage: 'Дахин нэг айлд зочлох',
+    narrative: 'Айлын хүүхэд хуураа тоглож дууслаа. Та алга таших гэтэл өвөө нэгэн хуучны цээрийг сануулав.',
+    question: 'Тольд алга ташихыг цээрлэдгийн учрыг юу гэж тайлбарласан бэ?',
+    options: [
+      { id: 'b7a', text: 'Хишиг буян зайлуулна гэдэг.', correct: true },
+      { id: 'b7b', text: 'Морь мал үргээнэ гэдэг.', correct: false },
+      { id: 'b7c', text: 'Хэл ам дуудна гэдэг.', correct: false },
+    ],
+    interaction: 'text',
+    correctAction: 'Хуучны цээрийг баримталж буй үед алга ташилгүй баяр хүргэх.',
+    explanation: 'Муу юмыг үргээхдээ алга ташдаг зан үйлтэй холбон, алга ташихад хишиг буян зайлна хэмээн цээрлэдэг байсныг тольд тэмдэглэжээ.',
+    categoryLabel: 'Итгэл үнэмшил',
+    categories: ['Итгэл үнэмшил'],
+    page: '9',
     reactor: 'grandpa',
   },
 ];

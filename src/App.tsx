@@ -6,6 +6,7 @@ import type { AchievementId, Scenario } from './data/types';
 import { earnedAchievements, makeOptionOrder, orderedOptions, scoreOf, type Answers } from './lib/game';
 import { loadSaved, mergeAchievements, persist, type Saved } from './lib/storage';
 import { AchievementGallery } from './components/AchievementGallery';
+import { ChaptersScreen } from './components/ChaptersScreen';
 import { CulturalLibrary } from './components/CulturalLibrary';
 import { JourneyMap } from './components/JourneyMap';
 import { ReflectionScreen } from './components/ReflectionScreen';
@@ -14,7 +15,7 @@ import { ScenarioCard } from './components/ScenarioCard';
 import { ScoreTracker } from './components/ScoreTracker';
 import { WelcomeScreen } from './components/WelcomeScreen';
 
-type Screen = 'welcome' | 'play' | 'result' | 'reflection' | 'library' | 'achievements' | 'bonus' | 'bonus-result';
+type Screen = 'welcome' | 'chapters' | 'play' | 'result' | 'reflection' | 'library' | 'achievements' | 'bonus' | 'bonus-result';
 
 interface Run {
   order: Record<string, string[]>;
@@ -30,6 +31,7 @@ export default function App() {
   const [run, setRun] = useState<Run>(() => freshRun(SCENARIOS));
   const [bonus, setBonus] = useState<Run>(() => freshRun(BONUS));
   const [fresh, setFresh] = useState<AchievementId[]>([]);
+  const [chaptersBack, setChaptersBack] = useState<'welcome' | 'result'>('welcome');
   const [confirmRestart, setConfirmRestart] = useState(false);
 
   const update = useCallback((patch: Partial<Saved>) => {
@@ -62,25 +64,25 @@ export default function App() {
 
   const finishGame = () => {
     const score = scoreOf(SCENARIOS, run.answers);
-    const earned = earnedAchievements(run.answers, false);
-    setFresh(earned);
+    const earned = earnedAchievements(run.answers, saved.lastScore);
+    setFresh(earned.filter((id) => !saved.achievements.includes(id)));
     update({
       best: saved.best === null ? score : Math.max(saved.best, score),
+      lastScore: score,
       achievements: mergeAchievements(saved.achievements, earned),
     });
     setScreen('result');
   };
 
   const next = () => {
+    if (!run.answers[SCENARIOS[run.index].id]) return;
     if (run.index >= SCENARIOS.length - 1) finishGame();
-    else setRun((r) => ({ ...r, index: r.index + 1 }));
+    else setRun((r) => r.index === run.index ? { ...r, index: r.index + 1 } : r);
   };
 
-  const onReviewMistakes = () => {
-    const earned = earnedAchievements(run.answers, true);
-    setFresh((f) => mergeAchievements(f, earned));
-    const merged = mergeAchievements(saved.achievements, earned);
-    if (merged.length !== saved.achievements.length) update({ achievements: merged });
+  const openChapters = (from: 'welcome' | 'result') => {
+    setChaptersBack(from);
+    setScreen('chapters');
   };
 
   // ---- bonus mode ----
@@ -89,11 +91,12 @@ export default function App() {
     setScreen('bonus');
   };
   const nextBonus = () => {
+    if (!bonus.answers[BONUS[bonus.index].id]) return;
     if (bonus.index >= BONUS.length - 1) {
       const sc = scoreOf(BONUS, bonus.answers);
       update({ bonusBest: saved.bonusBest === null ? sc : Math.max(saved.bonusBest, sc) });
       setScreen('bonus-result');
-    } else setBonus((r) => ({ ...r, index: r.index + 1 }));
+    } else setBonus((r) => r.index === bonus.index ? { ...r, index: r.index + 1 } : r);
   };
 
   const score = useMemo(() => scoreOf(SCENARIOS, run.answers), [run.answers]);
@@ -148,7 +151,15 @@ export default function App() {
             onBonus={startBonus}
             onLibrary={() => setScreen('library')}
             onAchievements={() => setScreen('achievements')}
+            onChapters={() => openChapters('welcome')}
           />
+        )}
+
+        {screen === 'chapters' && (
+          <>
+            <BackBtn onClick={() => setScreen(chaptersBack)} />
+            <ChaptersScreen best={saved.best} onStart={startGame} />
+          </>
         )}
 
         {playing && (
@@ -176,11 +187,11 @@ export default function App() {
             best={saved.best}
             unlocked={saved.achievements}
             fresh={fresh}
-            onReviewMistakes={onReviewMistakes}
             onRestart={startGame}
             onBonus={startBonus}
             onReflection={() => setScreen('reflection')}
             onLibrary={() => setScreen('library')}
+            onChapters={() => openChapters('result')}
           />
         )}
 
@@ -224,7 +235,7 @@ export default function App() {
           <div className="anim-rise text-center">
             <h2 className="font-display text-2xl font-extrabold">Нэмэлт аялал дууслаа</h2>
             <p className="mt-3 font-display text-6xl font-black text-terracotta">{bonusScore}<span className="text-2xl text-navy/50">/{BONUS.length}</span></p>
-            <p className="mt-2 text-sm text-navy/70">Энэ нь үндсэн 10 сорилтын оноонд нөлөөлөхгүй. Өөрийн дээд: {saved.bonusBest ?? bonusScore}/{BONUS.length}</p>
+            <p className="mt-2 text-sm text-navy/70">Нэмэлт горимын дээд оноо {saved.bonusBest ?? bonusScore}/{BONUS.length}</p>
             <div className="mt-5 grid gap-2.5">
               <button type="button" onClick={startBonus} className="min-h-[50px] rounded-xl bg-terracotta px-3 py-3 font-extrabold text-felt">Дахин оролдох</button>
               <button type="button" onClick={() => setScreen('library')} className="min-h-[50px] rounded-xl border-2 border-navy/20 bg-white px-3 py-3 font-bold">Цээрийн учир</button>

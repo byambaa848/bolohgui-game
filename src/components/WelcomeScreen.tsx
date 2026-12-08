@@ -1,5 +1,6 @@
-import { Award, BookOpen, Play, RefreshCw } from 'lucide-react';
+import { Award, BookOpen, Map, Play, RefreshCw } from 'lucide-react';
 import { SceneArt } from '../art/Scenes';
+import { BONUS } from '../data/bonus';
 import { INTRO_LINE } from '../data/meta';
 import { CharacterDialogue } from './CharacterDialogue';
 
@@ -12,9 +13,10 @@ interface Props {
   onBonus: () => void;
   onLibrary: () => void;
   onAchievements: () => void;
+  onChapters: () => void;
 }
 
-export function WelcomeScreen({ name, onName, best, bonusBest, onStart, onBonus, onLibrary, onAchievements }: Props) {
+export function WelcomeScreen({ name, onName, best, bonusBest, onStart, onBonus, onLibrary, onAchievements, onChapters }: Props) {
   return (
     <div className="anim-rise">
       <div className="overflow-hidden rounded-3xl border border-navy/10 bg-white shadow">
@@ -42,7 +44,8 @@ export function WelcomeScreen({ name, onName, best, bonusBest, onStart, onBonus,
         <Play size={20} aria-hidden="true" /> Аялалд гарцгаая
       </button>
 
-      <div className="mt-3 grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-3">
+      <div className="mt-3 grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2">
+        <button type="button" onClick={onChapters} className={sec}><Map size={16} aria-hidden="true" /> Аяллын бүлгүүд</button>
         <button type="button" onClick={onBonus} className={sec}><RefreshCw size={16} aria-hidden="true" /> Дахин нэг айлд зочлох</button>
         <button type="button" onClick={onLibrary} className={sec}><BookOpen size={16} aria-hidden="true" /> Цээрийн учир</button>
         <button type="button" onClick={onAchievements} className={sec}><Award size={16} aria-hidden="true" /> Амжилтууд</button>
@@ -52,7 +55,7 @@ export function WelcomeScreen({ name, onName, best, bonusBest, onStart, onBonus,
         <p className="mt-4 text-center text-sm text-navy/70">
           {best !== null && <>Хамгийн өндөр оноо: <strong>{best}/10</strong></>}
           {best !== null && bonusBest !== null && ' · '}
-          {bonusBest !== null && <>Нэмэлт горим: <strong>{bonusBest}/6</strong></>}
+          {bonusBest !== null && <>Нэмэлт горим: <strong>{bonusBest}/{BONUS.length}</strong></>}
         </p>
       )}
 

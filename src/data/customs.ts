@@ -22,6 +22,7 @@ const AVOIDED: Record<string, string> = {
   b4: 'Баганын хоорондуур гарах.',
   b5: 'Гал голомтод хог шатаах.',
   b6: 'Бичиг ном дээгүүр алхах.',
+  b7: 'Алга таших.',
 };
 
 export const CUSTOMS: Custom[] = [

@@ -59,12 +59,12 @@ export interface Rank {
 
 export function rankFor(score: number): Rank {
   if (score >= 9)
-    return { title: 'Хоймрын эзэн', message: 'Эмээ танд дахин цай аягаллаа! Та энэ удаагийн сорилтыг гайхалтай давлаа.' };
+    return { title: 'Хоймрын эзэн', message: 'Эмээ танд дахин цай аягаллаа!' };
   if (score >= 7) return { title: 'Хүндэт зочин', message: 'Айлынхан таныг дахин ирээрэй гэлээ.' };
   if (score >= 4) return { title: 'Цайны зочин', message: 'Цайгаа уулаа, ёсноос бас суралцлаа.' };
   return {
     title: 'Босгоны сурагч',
-    message: 'Анхны айлчлал тань шинэ мэдлэгээр дүүрэн байлаа. Дахин нэг зочлоод үзээрэй.',
+    message: 'Өвөөтэйгөө дахин нэг айлд зочлоорой.',
   };
 }
 
@@ -76,19 +76,16 @@ const correctIds = (ids: string[], answers: Answers) =>
     return !!s && answers[id] !== undefined && isCorrect(s, answers[id]);
   });
 
-/**
- * Achievements earned by a *finished* core game.
- * `reviewedMistakes` is true only if the player actually opened the mistakes review.
- */
-export function earnedAchievements(answers: Answers, reviewedMistakes: boolean): AchievementId[] {
+/** Achievements earned by a finished core game. */
+export function earnedAchievements(answers: Answers, previousScore: number | null): AchievementId[] {
   if (answeredCount(SCENARIOS, answers) < SCENARIOS.length) return [];
   const out: AchievementId[] = [];
   const score = scoreOf(SCENARIOS, answers);
   if (score === SCENARIOS.length) out.push('tseergui');
-  if (correctIds(['q1', 'q2', 'q3'], answers)) out.push('bosgo');
+  if (correctIds(['q2', 'q3'], answers)) out.push('bosgo');
   if (correctIds(['q4', 'q6', 'q7'], answers)) out.push('tsai');
-  if (correctIds(['q5', 'q8', 'q9'], answers)) out.push('dom');
-  if (score < SCENARIOS.length && reviewedMistakes) out.push('learner');
+  if (correctIds(['q5', 'q8'], answers)) out.push('dom');
+  if (previousScore !== null && score > previousScore) out.push('learner');
   return out;
 }
 
@@ -110,6 +107,7 @@ export function shareText(score: number, rank: string, url?: string): string {
 export function publicUrl(loc: Pick<Location, 'href' | 'protocol' | 'hostname'>): string | undefined {
   if (loc.protocol !== 'https:' && loc.protocol !== 'http:') return undefined;
   const h = loc.hostname;
-  if (!h || h === 'localhost' || h.endsWith('.local') || /^(127\.|10\.|192\.168\.|0\.0\.0\.0)/.test(h)) return undefined;
+  if (!h || h === '[::1]' || !h.includes('.') || h.endsWith('.localhost') || h.endsWith('.local') ||
+      /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.)/.test(h)) return undefined;
   return loc.href.split('#')[0];
 }
