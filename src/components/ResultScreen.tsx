@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { BookOpen, Coffee, Crown, DoorOpen, Map, MessageCircle, RefreshCw, RotateCcw, Search, Star } from 'lucide-react';
+import { BookOpen, Check, Coffee, Crown, DoorOpen, Map, MessageCircle, RefreshCw, RotateCcw, Search, Star, Trophy, X } from 'lucide-react';
+import farewell from '../art/images/farewell.webp';
 import { SCENARIOS } from '../data/scenarios';
 import { BOOK_REF, type AchievementId } from '../data/types';
 import { isCorrect, rankFor, scoreOf, type Answers } from '../lib/game';
@@ -30,29 +31,58 @@ export function ResultScreen({ name, answers, best, unlocked, fresh, onRestart, 
 
   return (
     <div className="anim-rise">
-      <section className="overflow-hidden rounded-3xl bg-navy p-5 text-center text-felt shadow-lg" aria-label="Үр дүн">
-        <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl border border-ochre/50 bg-ochre/10 text-ochre">
-          <RankIcon size={25} aria-hidden="true" />
+      <section className="overflow-hidden rounded-[1.75rem] border border-[#d8c7a7] bg-[#fcf6ea] text-[#203129] shadow-[0_10px_26px_-12px_#4b362b55]" aria-label="Үр дүн">
+        <div className="relative h-36 overflow-hidden bg-[#233a30] sm:h-44">
+          <img src={farewell} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_42%]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#15291ed9] via-transparent to-[#14261d12]" />
+          <div className="absolute left-0 right-0 top-0 flex items-center gap-2 px-[1.125rem] pt-4 text-xs font-extrabold tracking-wide text-[#fff0d0] sm:px-6">
+            <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[#f0c77c]" aria-hidden="true" />
+            Айлчлалын дүн
+          </div>
         </div>
-        <p className="break-words text-sm font-semibold opacity-80">{display}</p>
-        <p className="mt-1 font-display text-7xl font-black text-ochre">{score}<span className="text-3xl text-felt/60">/10</span></p>
-        <p className="text-xs font-semibold uppercase tracking-widest opacity-70">Ёсны оноо</p>
-        <h1 className="mt-3 font-display text-3xl font-black">{rank.title}</h1>
-        <p className="mt-3 text-[15px] leading-snug">{rank.message}</p>
-        <dl className="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
-          <div className="rounded-xl bg-white/10 p-2"><dt className="text-[11px] opacity-70">Зөв</dt><dd className="text-xl font-extrabold">{score}</dd></div>
-          <div className="rounded-xl bg-white/10 p-2"><dt className="text-[11px] opacity-70">Алдсан</dt><dd className="text-xl font-extrabold">{wrong}</dd></div>
-          <div className="rounded-xl bg-white/10 p-2"><dt className="text-[11px] opacity-70">Өөрийн дээд</dt><dd className="text-xl font-extrabold">{best ?? score}/10</dd></div>
-        </dl>
+        <div className="relative border-t-2 border-[#c19a61] px-[1.125rem] pb-4 pt-4 sm:px-6">
+          <div className="flex items-start justify-between gap-2 sm:gap-4">
+            <div className="min-w-0 pb-1">
+              <p className="flex items-center gap-1.5 text-sm font-bold text-[#75502c]">
+                <RankIcon size={16} className="shrink-0" aria-hidden="true" />
+                <span className="min-w-0 [overflow-wrap:anywhere]">{display}</span>
+              </p>
+              <h1 className="mt-1.5 font-display text-[clamp(1.2rem,5.3vw,1.875rem)] font-black leading-tight">{rank.title}</h1>
+              <p className="mt-2 text-sm leading-relaxed text-[#4d5a49]">{rank.message}</p>
+            </div>
+            <div className="-mt-[2.625rem] grid h-[5.75rem] w-[5.75rem] shrink-0 place-items-center rounded-full bg-[#21382e] p-1.5 text-center text-[#f8e5bb] ring-4 ring-[#fcf6ea] sm:-mt-14 sm:h-[7.25rem] sm:w-[7.25rem] sm:p-2">
+              <div className="grid h-full w-full place-items-center rounded-full p-[3px]" style={{ background: `conic-gradient(#f0c77c ${score * 10}%, #557061 0)` }}>
+                <div className="grid h-full w-full content-center rounded-full bg-[#21382e]">
+                  <p className="font-display text-[1.75rem] font-black leading-none tabular-nums sm:text-[2.35rem]">{score}<span className="text-[0.75rem] font-bold text-[#e5cf9f] sm:text-sm">/10</span></p>
+                  <p className="mt-1 text-[10px] font-bold">Ёсны оноо</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <dl className="mt-4 grid grid-cols-3 divide-x divide-[#ded1b9] rounded-2xl border border-[#e6d9c1] bg-[#f4ebd9] py-3 text-center">
+            <div className="px-1">
+              <dt className="grid justify-items-center gap-1 whitespace-nowrap text-[11px] font-bold text-[#476752]"><Check size={13} aria-hidden="true" /> Зөв</dt>
+              <dd className="mt-0.5 font-display text-lg font-black tabular-nums">{score}</dd>
+            </div>
+            <div className="px-1">
+              <dt className="grid justify-items-center gap-1 whitespace-nowrap text-[11px] font-bold text-[#903f30]"><X size={13} aria-hidden="true" /> Алдсан</dt>
+              <dd className="mt-0.5 font-display text-lg font-black tabular-nums">{wrong}</dd>
+            </div>
+            <div className="px-1">
+              <dt className="grid justify-items-center gap-1 whitespace-nowrap text-[11px] font-bold text-[#75502c]"><Trophy size={13} aria-hidden="true" /> Өөрийн дээд</dt>
+              <dd className="mt-0.5 font-display text-lg font-black tabular-nums">{best ?? score}<span className="text-xs font-bold">/10</span></dd>
+            </div>
+          </dl>
+        </div>
       </section>
 
       <h2 className="mt-6 font-display text-lg font-extrabold">Амжилтууд</h2>
       <div className="mt-2"><AchievementGallery unlocked={unlocked} fresh={fresh} /></div>
 
-      <h2 className="mt-6 font-display text-lg font-extrabold">Үр дүнгийн карт</h2>
-      <div className="mt-2">
+      <section className="mt-6 rounded-3xl border border-[#dfd1b8] bg-[#fbf5e7] p-3 sm:p-4" aria-labelledby="share-card-heading">
+        <h2 id="share-card-heading" className="mb-3 px-1 font-display text-lg font-extrabold text-[#203129]">Үр дүнгийн карт</h2>
         <ShareCardGenerator data={{ name: display, score, rank: rank.title, rankMessage: rank.message }} />
-      </div>
+      </section>
 
       <div className="mt-4 grid gap-2.5">
         <button type="button" onClick={() => setShowMistakes((visible) => !visible)} aria-expanded={showMistakes} className={btn}>
